@@ -1,10 +1,17 @@
 package com.example.Stimenow.Entities;
 
-import jakarta.persistence.*;
-import lombok.Data;
-
 import java.time.LocalDateTime;
 import java.util.UUID;
+
+import org.hibernate.annotations.CreationTimestamp;
+
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import lombok.Data;
 
 @Data
 @Entity
@@ -25,6 +32,9 @@ public class RegistroUsoEntity {
     private LocalDateTime inicio;
 
     private LocalDateTime fim;
+
+    @CreationTimestamp
+    private LocalDateTime createdAt;
 
 }
 
