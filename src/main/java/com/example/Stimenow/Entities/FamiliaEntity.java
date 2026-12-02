@@ -6,7 +6,7 @@ import lombok.NoArgsConstructor;
 import java.time.Instant;
 import java.util.UUID;
 
-@Entity
+@Entity(name = "Familia")
 @Getter
 @NoArgsConstructor
 public class FamiliaEntity {

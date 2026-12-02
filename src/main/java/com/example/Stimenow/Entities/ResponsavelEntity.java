@@ -6,7 +6,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import java.util.UUID;
 
-@Entity
+@Entity (name = "Responsavel")
 @Getter
 @NoArgsConstructor
 public class ResponsavelEntity {

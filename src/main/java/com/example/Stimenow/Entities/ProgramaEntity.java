@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.UUID;
 
 @Data
-@Entity
+@Entity (name = "Programa")
 public class ProgramaEntity {
 
     @Id

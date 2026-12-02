@@ -7,7 +7,7 @@ import lombok.NoArgsConstructor;
 import java.util.Locale;
 import java.util.UUID;
 
-@Entity
+@Entity (name = "Filho")
 @Table(uniqueConstraints = @UniqueConstraint(columnNames = {"familia_id", "nome_chave"}))
 @Getter
 @NoArgsConstructor

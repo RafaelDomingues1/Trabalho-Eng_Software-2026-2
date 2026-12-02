@@ -14,7 +14,7 @@ import jakarta.persistence.ManyToOne;
 import lombok.Data;
 
 @Data
-@Entity
+@Entity (name = "Registro_Uso")
 public class RegistroUsoEntity {
 
     @Id
