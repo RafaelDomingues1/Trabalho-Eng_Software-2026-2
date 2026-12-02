@@ -1,14 +1,18 @@
 package com.example.Stimenow.Entities;
 
-import jakarta.persistence.*;
-import jakarta.validation.constraints.NotBlank;
-import lombok.Data;
-
 import java.util.List;
 import java.util.UUID;
 
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
+import jakarta.validation.constraints.NotBlank;
+import lombok.Data;
+
 @Data
-@Entity (name = "Programa")
+@Entity
 public class ProgramaEntity {
 
     @Id
@@ -19,7 +23,6 @@ public class ProgramaEntity {
     private String nome;
 
     private String descricao;
-
 
     @OneToMany(mappedBy = "programa")
     private List<RegistroUsoEntity> registros;

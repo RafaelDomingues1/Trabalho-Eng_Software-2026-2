@@ -1,15 +1,22 @@
 package com.example.Stimenow.Services;
 
-import com.example.Stimenow.DTO.*;
-import com.example.Stimenow.Entities.*;
-import com.example.Stimenow.Enums.PerfilFamiliar;
-import com.example.Stimenow.Repositories.*;
+import java.util.UUID;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
-import java.util.UUID;
+
+import com.example.Stimenow.DTO.LoginResponsavelDTO;
+import com.example.Stimenow.DTO.PainelFamiliaDTO;
+import com.example.Stimenow.Entities.FamiliaEntity;
+import com.example.Stimenow.Entities.FilhoEntity;
+import com.example.Stimenow.Entities.ResponsavelEntity;
+import com.example.Stimenow.Enums.PerfilFamiliar;
+import com.example.Stimenow.Repositories.FilhoRepository;
+import com.example.Stimenow.Repositories.ResponsavelRepository;
+
 import lombok.RequiredArgsConstructor;
 
 @Service

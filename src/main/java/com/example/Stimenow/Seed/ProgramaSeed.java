@@ -10,10 +10,10 @@ import org.springframework.core.annotation.Order;
 import java.util.List;
 
 @Configuration
-@Order(1)
 public class ProgramaSeed {
 
     @Bean
+    @Order(1)
     CommandLineRunner iniciarProgramas(
             ProgramaRepository programaRepository){
 

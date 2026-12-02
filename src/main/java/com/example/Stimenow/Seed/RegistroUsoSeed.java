@@ -17,10 +17,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Configuration
-@Order(3)
 public class RegistroUsoSeed {
 
     @Bean
+    @Order(3)
     CommandLineRunner iniciarRegistros(
             RegistroUsoRepository registroUsoRepository,
             ColaboradorRepository colaboradorRepository,

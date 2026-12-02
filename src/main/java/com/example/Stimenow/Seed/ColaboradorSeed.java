@@ -10,10 +10,10 @@ import org.springframework.core.annotation.Order;
 import java.util.List;
 
 @Configuration
-@Order(2)
 public class ColaboradorSeed {
 
     @Bean
+    @Order(2)
     CommandLineRunner iniciarColaboradores(ColaboradorRepository colaboradorRepository) {
 
         return args -> {

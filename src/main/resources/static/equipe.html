@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Equipes · STime NOW</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; background: #f5f4ed; color: #173c39; font: 17px/1.5 "Segoe UI", sans-serif; }
+        header { padding: 20px max(5vw, 24px); border-bottom: 1px solid #c9d4c9; display: flex;
+            justify-content: space-between; align-items: center; gap: 14px; }
+        header strong { font-size: 22px; letter-spacing: -1px; }
+        a, header span { color: #186453; }
+        main { max-width: 650px; margin: clamp(28px, 7vh, 80px) auto; padding: 0 18px; }
+        article, dialog { background: #fff; color: inherit; border: 1px solid #cfd9cf; border-radius: 20px;
+            padding: clamp(22px, 5vw, 46px); }
+        dialog { max-width: min(440px, 90vw); }
+        dialog::backdrop { background: rgb(23 60 57 / 50%); }
+        h1 { font-size: clamp(32px, 5vw, 48px); letter-spacing: -.05em; line-height: 1.1; margin: 0 0 12px; }
+        h2 { margin: 24px 0 8px; }
+        label { display: block; font-weight: 600; margin: 18px 0 6px; }
+        input, button { border: 1px solid #8da6a0; border-radius: 8px; padding: 10px 14px; font: inherit; }
+        input { display: block; width: 100%; color: inherit; }
+        button { background: #fff; color: #173c39; cursor: pointer; }
+        .primary { background: #186453; color: #fff; border-color: #186453; }
+        form > .primary, #logout { margin-top: 20px; }
+        button:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid #bf782d; outline-offset: 3px; }
+        button:disabled { opacity: .6; }
+        #error:not(:empty) { background: #fff2e9; padding: 12px; border-left: 3px solid #ae5123; }
+        #feedback:empty, #error:empty, [hidden] { display: none !important; }
+    </style>
+</head>
+<body>
+<header><strong>STime <span>NOW</span></strong><a href="/">Área familiar</a></header>
+<main>
+    <article>
+        <section id="access" hidden>
+            <h1>Equipes</h1>
+            <form id="login">
+                <label for="user">Usuário de demonstração</label>
+                <input id="user" autocomplete="username" maxlength="100" required>
+                <label for="password">Senha</label>
+                <input id="password" type="password" autocomplete="current-password" maxlength="72" required>
+                <button class="primary">Acessar</button>
+            </form>
+        </section>
+        <section id="employee" hidden>
+            <h1 id="employeeTitle">Entrar na equipe</h1>
+            <form id="join">
+                <label for="code">Código recebido do gerente</label>
+                <input id="code" maxlength="64" autocomplete="off" spellcheck="false" required>
+                <button class="primary">Entrar na equipe</button>
+            </form>
+            <div id="membership" hidden>
+                <p id="joined"></p>
+                <button id="leave" type="button">Sair da equipe</button>
+            </div>
+        </section>
+        <section id="manager" hidden>
+            <h1>Minhas equipes</h1>
+            <div id="teams"></div>
+        </section>
+        <p id="feedback" role="status"></p>
+        <p id="error" role="alert"></p>
+        <button id="logout" type="button" hidden>Sair da conta</button>
+    </article>
+</main>
+<dialog id="confirmation" aria-labelledby="confirmationTitle">
+    <form method="dialog">
+        <h2 id="confirmationTitle">Sair da equipe?</h2>
+        <p id="confirmationText"></p>
+        <button value="cancel" autofocus>Cancelar</button>
+        <button class="primary" value="confirm">Confirmar saída</button>
+    </form>
+</dialog>
+<script src="equipe.js" defer></script>
+</body>
+</html>
