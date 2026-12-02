@@ -1,9 +1,11 @@
 services:
   postgres:
-    image: 'postgres:latest'
+    image: postgres
+    container_name: stime_postgres
+
     environment:
-      - 'POSTGRES_DB=mydatabase'
-      - 'POSTGRES_PASSWORD=secret'
-      - 'POSTGRES_USER=myuser'
+      - POSTGRES_DB=stime_db
+      - POSTGRES_PASSWORD=stime_senha
+      - POSTGRES_USER=stime_user
     ports:
-      - '5432'
+      - 5433:5432
