@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Entrar na família · STime NOW</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f4ed;color:#173c39;font:17px/1.5 "Segoe UI",sans-serif}header{padding:20px max(5vw,24px);border-bottom:1px solid #c9d4c9;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}header strong{font-size:22px;letter-spacing:-1px}header strong span{color:#267b67}nav{display:flex;gap:6px}button{font:inherit;cursor:pointer;border:0;border-radius:8px}nav button,#reset{background:transparent;color:#2a5550;padding:8px 12px}nav button[aria-pressed=true]{background:#dbe9dc}main{max-width:650px;margin:clamp(28px,7vh,80px) auto;padding:0 18px}article{background:#fff;border:1px solid #cfd9cf;border-radius:20px;padding:clamp(22px,5vw,46px)}h1{font-size:clamp(32px,5vw,48px);letter-spacing:-.05em;line-height:1.1;margin:0 0 12px}p{margin:8px 0 24px}label{display:block;font-weight:600;margin:18px 0 6px}input{display:block;width:100%;border:1px solid #8da6a0;border-radius:8px;padding:13px;font:inherit;color:inherit}.primary{margin-top:24px;background:#186453;color:white;padding:13px 24px;font-weight:600;width:100%}button:focus-visible,input:focus-visible{outline:3px solid #bf782d;outline-offset:3px}footer{padding:16px 4px;font-size:14px;color:#516961}#error:not(:empty){background:#fff2e9;padding:12px;border-left:3px solid #ae5123;color:#753513;margin-top:14px}ul{padding-left:22px}li{padding:6px}small{color:#57716a}button:disabled{opacity:.6} [hidden]{display:none!important}
+</style>
+<header><strong>STime <span>NOW</span></strong><nav aria-label="Visão de demonstração"><button id="childTab" aria-pressed="true">Filho(a)</button><button id="parentTab" aria-pressed="false">Responsável</button></nav></header>
+<main><article><section id="child"><div id="entry"><h1>Entrar na família</h1><p>Use o código que seu responsável compartilhou com você.</p>
+<form id="form"><label for="code">Código da família</label><input id="code" placeholder="Ex. CASA-724" maxlength="32" required autocomplete="off" spellcheck="false">
+<label for="nickname">Nome ou apelido</label><input id="nickname" placeholder="Como você quer aparecer no painel?" required maxlength="50" autocomplete="off">
+<button id="submitBtn" class="primary" disabled>Entrar na família</button></form></div>
+<div id="success" hidden><h1>Você entrou na família!</h1><p id="confirmation"></p><small>Este navegador vai lembrar do seu vínculo no próximo acesso.</small></div></section>
+<section id="panel" hidden>
+<div id="access"><h1>Área do responsável</h1><p>Entre para ver os membros da sua família.</p>
+<form id="login"><label for="user">Usuário</label><input id="user" autocomplete="username" maxlength="100" required>
+<label for="pass">Senha</label><input id="pass" type="password" autocomplete="current-password" maxlength="72" required>
+<button class="primary">Acessar painel</button></form></div>
+<div id="private" hidden><h1 id="family"></h1><p>Membros vinculados à família</p><ul id="members"></ul><p id="empty" hidden>Nenhum filho vinculado ainda.</p><button id="logout">Sair da conta</button></div></section><div id="error" role="alert"></div></article>
+<footer><span id="mode"></span><button id="reset" hidden>Reiniciar protótipo</button></footer></main>
+<script>
+const el = id => document.getElementById(id);
+const offline = location.protocol === 'file:';
+const key = 'stime.f01.demo.v1';
+const accounts = {
+    oliveira: {familia:'Família Oliveira', codigo:'CASA-724'},
+    lima: {familia:'Família Lima', codigo:'LIMA-285'}
+};
+const sessionKey = 'stime.f01.responsavel';
+const load = () => JSON.parse(localStorage.getItem(key) || 'null');
+const invalid = 'Código inválido ou expirado. Confira com seu responsável e tente novamente.';
+
+async function api(path, options) {
+    const response = await fetch('/api/' + path, {cache:'no-store', ...options});
+    const body = await response.text();
+    const result = body ? JSON.parse(body) : null;
+    if (!response.ok) {
+        const error = new Error(result?.mensagem || 'Não foi possível concluir. Tente novamente.');
+        error.status = response.status;
+        throw error;
+    }
+    return result;
+}
+
+function showChild(member) {
+    el('entry').hidden = !!member;
+    el('success').hidden = !member;
+    if (member) el('confirmation').textContent = member.nome + ', seu perfil está vinculado à ' + member.familia + '.';
+}
+
+async function refreshChild() {
+    try {
+        showChild(offline ? load() : await api('vinculo'));
+        el('submitBtn').disabled = false;
+    } catch { el('error').textContent = 'Não foi possível consultar o vínculo. Recarregue a página para tentar novamente.'; }
+}
+
+el('form').onsubmit = async event => {
+    event.preventDefault();
+    el('error').textContent = '';
+    el('submitBtn').disabled = true;
+    const nome = el('nickname').value.trim();
+    const codigo = el('code').value.trim().toUpperCase();
+    try {
+        if (!nome || !codigo) throw new Error('Informe o código e seu nome ou apelido.');
+        let member;
+        if (offline) {
+            if (load()) throw new Error('Este dispositivo já está vinculado.');
+            const conta = Object.values(accounts).find(c => c.codigo === codigo);
+            if (!conta) throw new Error(invalid);
+            member = {id:crypto.randomUUID(), nome, familia:conta.familia, perfil:'FILHO'};
+            localStorage.setItem(key, JSON.stringify(member));
+        } else {
+            member = await api('vinculo', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({codigo,nome})});
+        }
+        showChild(member);
+    } catch (err) { el('error').textContent = err.message; }
+    finally { el('submitBtn').disabled = false; }
+};
+
+let revision = 0;
+function lockPanel() {
+    revision++;
+    el('private').hidden = true;
+    el('access').hidden = false;
+    el('family').textContent = '';
+    el('members').replaceChildren();
+}
+
+async function refreshPanel() {
+    if (el('panel').hidden) return;
+    const current = ++revision;
+    try {
+        let data;
+        if (offline) {
+            const conta = accounts[sessionStorage.getItem(sessionKey)];
+            if (!conta) {
+                lockPanel();
+                return;
+            }
+            const filho = load();
+            data = {familia:conta.familia, membros:filho?.familia === conta.familia ? [filho.nome] : []};
+        } else {
+            data = await api('responsavel/painel');
+        }
+        if (current !== revision) return;
+        el('family').textContent = data.familia;
+        el('members').replaceChildren(...data.membros.map(nome => {
+            const li = document.createElement('li');
+            li.textContent = nome;
+            return li;
+        }));
+        el('empty').hidden = data.membros.length !== 0;
+        el('access').hidden = true;
+        el('private').hidden = false;
+    } catch (err) {
+        if (current !== revision) return;
+        lockPanel();
+        if (err.status !== 401) el('error').textContent = err.message;
+    }
+}
+
+function post(path, payload) {
+    return api(path, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload)});
+}
+
+el('login').onsubmit = async event => {
+    event.preventDefault();
+    const usuario = el('user').value.trim();
+    const senha = el('pass').value;
+    el('error').textContent = '';
+    try {
+        if (offline) {
+            if (!Object.hasOwn(accounts, usuario) || senha !== 'AulaF01-2026') throw new Error('Credenciais inválidas.');
+            sessionStorage.setItem(sessionKey, usuario);
+        } else await post('responsavel/login', {usuario, senha});
+        el('pass').value = '';
+        await refreshPanel();
+    } catch (err) { el('error').textContent = err.message; }
+};
+
+el('logout').onclick = async () => {
+    try {
+        if (offline) sessionStorage.removeItem(sessionKey);
+        else await post('responsavel/logout', {});
+        lockPanel();
+        el('error').textContent = '';
+    } catch (err) { el('error').textContent = err.message; }
+};
+
+function selectPanel(parent) {
+    lockPanel();
+    el('child').hidden = parent;
+    el('panel').hidden = !parent;
+    el('parentTab').setAttribute('aria-pressed', String(parent));
+    el('childTab').setAttribute('aria-pressed', String(!parent));
+    el('error').textContent = '';
+    if (parent) refreshPanel(); else refreshChild();
+}
+el('parentTab').onclick = () => selectPanel(true);
+el('childTab').onclick = () => selectPanel(false);
+el('mode').textContent = offline ? 'Protótipo local · Código de demonstração: CASA-724' : 'Demonstração local · Spring MVC e PostgreSQL';
+el('reset').hidden = !offline;
+el('reset').onclick = () => {
+    localStorage.removeItem(key);
+    sessionStorage.removeItem(sessionKey);
+    el('form').reset();
+    selectPanel(false);
+};
+window.addEventListener('storage', () => selectPanel(!el('panel').hidden));
+setInterval(() => { if (!el('private').hidden) refreshPanel(); }, 1000);
+refreshChild();
+</script></html>
