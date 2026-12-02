@@ -1,4 +1,4 @@
-package com.example.Stimenow;
+package com.example.Stimenow.Enums;
 
 public enum PerfilEnum {
     COLABORADOR,
