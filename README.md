@@ -8,7 +8,8 @@ Projeto da disciplina de Engenharia de Software (2026.2). O STime NOW reúne flu
 | --- | --- |
 | Família (F.01) | Ingresso com código e nome, vínculo associado ao navegador e painel da família protegido pelo login do responsável. |
 | Equipes (CB.01) | Ingresso com convite ativo, consulta do próprio vínculo, saída com confirmação ou cancelamento e painel de membros ativos por gerente. A saída preserva o histórico e permite um novo ingresso. |
-| Registros de uso | Entidades e dados de exemplo para colaboradores, programas e intervalos de uso. Ainda não há rotas HTTP para consultar ou registrar uso. |
+| Registros de uso | Entidades e dados de exemplo (de 23 a 27/11/2026) para colaboradores, programas e intervalos de uso. Ainda não há rota para registrar novos usos. |
+| Gráficos de uso da equipe (GR.02) | O gerente vê o tempo de uso, no formato `Xh Ymin`, por dia e por aplicativo. Alterna entre um colaborador e a equipe toda e escolhe o período: hoje, últimos 7 dias, últimos 30 dias ou intervalo personalizado. |
 
 A área de equipes usa login de demonstração. O login corporativo definitivo e a gestão de equipes e convites ainda precisam ser integrados.
 
@@ -46,12 +47,15 @@ Na pasta que contém `pom.xml`, use o JDK 17 e deixe o Docker com Compose dispon
 ./mvnw spring-boot:run -Dspring-boot.run.profiles=demo
 ```
 
+Para rodar pelo botão **Run** do IntelliJ, sem informar o perfil a cada execução, acrescente `spring.profiles.active=demo` ao `application.properties`. Sem o perfil `demo`, as contas e as equipes de demonstração não existem.
+
 O Spring Boot usa o PostgreSQL definido no [compose.yaml](compose.yaml), publicado na porta `5433`. O Hibernate cria ou atualiza as tabelas, e o script `db/cb01-indexes.sql` aplica os índices da CB.01.
 
 | Tela | Endereço local |
 | --- | --- |
 | Área familiar | `http://127.0.0.1:8080/` |
 | Área de equipes | `http://127.0.0.1:8080/equipe.html` |
+| Gráficos de uso da equipe | `http://127.0.0.1:8080/uso-equipe.html`, também aberta pelo link no painel do gerente |
 
 ### Usar um PostgreSQL já disponível
 
@@ -73,15 +77,17 @@ O perfil `demo` cadastra as contas e os códigos abaixo. Use duas sessões do na
 | Família Oliveira | `oliveira` / `AulaF01-2026` | `CASA-724` |
 | Família Lima | `lima` / `AulaF01-2026` | `LIMA-285` |
 | Equipes Plataforma e Produto | `cb01-gerente` e `cb01-colaborador`, ambas com `AulaCB01-2026` | `TIME-101` para Plataforma e `TIME-202` para Produto |
+| Equipe Desenvolvimento (GR.02) | `cb01-gerente` com `AulaCB01-2026`. Ana, Bruno, Carlos, Daniela e Eduardo já vêm vinculados | `DEV-303` |
 
 - **Família.** Na tela do filho, informe um nome e `CASA-724`. Na outra sessão, entre como `oliveira` para ver o membro. Use `ANTIGO-1` em um navegador ainda sem vínculo para demonstrar um convite expirado.
 - **Equipes.** Entre como gerente e deixe o painel aberto. Na outra sessão, entre como colaborador, tente `TIME-REVOGADO` e depois use `TIME-101`. O painel consulta a lista ativa a cada segundo. Cancele uma saída, confirme a seguinte e use `TIME-202` para ingressar em Produto.
+- **Gráficos de uso (GR.02).** Entre como gerente em `http://127.0.0.1:8080/equipe.html` com `cb01-gerente` e `AulaCB01-2026`, e clique em **Ver gráficos de uso da equipe**. Os registros de exemplo são de 23 a 27/11/2026, então escolha **Intervalo personalizado** com essas datas para ver os gráficos cheios. Em **Visualização**, alterne entre **Equipe (consolidada)**, com barras por dia, média por colaborador e tempo de cada pessoa, e **Colaborador (individual)**, com barras por dia e a pizza por aplicativo. As cores indicam o aplicativo em todos os gráficos. **Hoje** e períodos sem registros mostram uma mensagem informativa no lugar dos gráficos.
 
 ## Executar os testes
 
 Configure as variáveis de conexão acima apontando para uma **base PostgreSQL de teste** e mantenha `SPRING_DOCKER_COMPOSE_ENABLED=false`. Rode `.\mvnw.cmd test` no Windows ou `./mvnw test` no Linux e no macOS.
 
-Os testes cobrem a inicialização, as permissões do painel familiar e os fluxos de equipe. A suíte da CB.01 verifica também dois ingressos simultâneos e a restrição de vínculo ativo diretamente no banco.
+Os testes cobrem a inicialização, as permissões do painel familiar, os fluxos de equipe e os gráficos de uso (`UsoEquipeControllerTests`). A suíte da CB.01 verifica também dois ingressos simultâneos e a restrição de vínculo ativo diretamente no banco.
 
 ## Documentação da API
 
@@ -139,9 +145,50 @@ Um vínculo ativo de equipe tem o seguinte formato.
 
 Ao confirmar a saída, `dataTermino` passa a conter o instante do encerramento. O painel do gerente devolve uma lista de objetos com `id` da equipe, `equipe` e `membros`. Cada membro contém `id` do colaborador, `nome` e `dataInicio`. Equipes sem membros ativos têm `membros: []`. Gerentes sem equipes recebem `[]`.
 
+### Gráficos de uso da equipe (GR.02)
+
+| Método e rota | Perfil e parâmetros | Respostas |
+| --- | --- | --- |
+| `GET /api/equipes/{equipeId}/uso` | `GERENTE`, dono da equipe. Parâmetros opcionais: `visao` (`CONSOLIDADA`, padrão, ou `INDIVIDUAL`), `periodo` (`HOJE`, `ULTIMOS_7_DIAS`, padrão, `ULTIMOS_30_DIAS` ou `PERSONALIZADO`), `inicio` e `fim` no formato `yyyy-MM-dd` (obrigatórios no período personalizado, com intervalo de até 366 dias) e `colaboradorId` (obrigatório na visão individual). | `200` com o resumo, `400` para parâmetro ou período inválido, `401` sem sessão corporativa, `403` para perfil diferente de gerente ou equipe de outro gerente, `404` para equipe ou colaborador inexistente na equipe. |
+
+Os tempos vêm em minutos e já formatados como `Xh Ymin`. Um registro conta no dia em que começou, e só entram registros com hora de término. O resumo tem o seguinte formato.
+
+```json
+{
+  "visao": "CONSOLIDADA",
+  "periodo": "PERSONALIZADO",
+  "inicio": "2026-11-23",
+  "fim": "2026-11-27",
+  "totalMinutos": 1800,
+  "totalFormatado": "30h 0min",
+  "mediaMinutos": 360,
+  "mediaFormatada": "6h 0min",
+  "porDia": [
+    { "dia": "2026-11-23", "minutos": 360, "formatado": "6h 0min",
+      "programas": [ { "nome": "IntelliJ IDEA", "minutos": 240, "formatado": "4h 0min" } ] }
+  ],
+  "porPrograma": [ { "nome": "IntelliJ IDEA", "minutos": 900, "formatado": "15h 0min", "percentual": 50.0 } ],
+  "porColaborador": [
+    { "nome": "Ana Silva", "minutos": 330, "formatado": "5h 30min", "percentual": 18.3,
+      "programas": [ { "nome": "IntelliJ IDEA", "minutos": 210, "formatado": "3h 30min" } ] }
+  ],
+  "semDados": false,
+  "mensagem": null
+}
+```
+
+Na visão individual, `colaboradorId` e `colaborador` identificam a pessoa, `mediaMinutos` é `null` e `porColaborador` é vazio. A média por colaborador é o total da equipe dividido pelos colaboradores ativos. Quando não há registros no período, ou a equipe não tem colaboradores vinculados, `semDados` é `true` e `mensagem` traz o texto para exibir.
+
 ### Login de equipes no perfil `demo`
 
 | Método e rota | Corpo | Respostas |
 | --- | --- | --- |
 | `POST /api/equipes/demo/login` | `{"usuario":"cb01-colaborador","senha":"AulaCB01-2026"}`. Usuário e senha são obrigatórios, com até 100 e 72 caracteres, respectivamente. | `200` com abertura de sessão e `{"perfil":"COLABORADOR"}` ou `{"perfil":"GERENTE"}`, `400` para entrada inválida, `401` para credenciais incorretas. |
 | `POST /api/equipes/demo/logout` | `{}`. Remove o acesso corporativo da sessão atual, se existir. | `204`. |
+
+## Problemas comuns
+
+- **`Endereço já em uso` na porta 8080.** Outra cópia da aplicação ainda está rodando. Pare-a com `Ctrl+C` ou encerre o processo indicado por `ss -ltnp | grep 8080`.
+- **Login de demonstração recusado.** O perfil `demo` não está ativo. Confira o `application.properties` ou o comando de execução.
+- **Aviso de chave estrangeira ou "Aplicativo desconhecido" nos gráficos.** O banco guarda dados de execuções antigas. Com a aplicação parada, rode `docker compose down -v` para recriar o banco. Isso apaga todos os dados de desenvolvimento, e as seeds os recriam.
+- **Tela de gráficos com aparência antiga.** Recarregue sem cache com `Ctrl+F5`.

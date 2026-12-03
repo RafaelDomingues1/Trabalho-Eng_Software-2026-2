@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Uso da equipe · STime NOW</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; background: #f5f4ed; color: #173c39; font: 17px/1.5 "Segoe UI", sans-serif; }
+        header { padding: 20px max(5vw, 24px); border-bottom: 1px solid #c9d4c9; display: flex;
+            justify-content: space-between; align-items: center; gap: 14px; }
+        header strong { font-size: 22px; letter-spacing: -1px; }
+        a, header span { color: #186453; }
+        main { max-width: 980px; margin: clamp(24px, 5vh, 56px) auto; padding: 0 18px; }
+        article { background: #fff; border: 1px solid #cfd9cf; border-radius: 20px; padding: clamp(20px, 4vw, 40px); }
+        h1 { font-size: clamp(30px, 5vw, 44px); letter-spacing: -.05em; line-height: 1.1; margin: 0 0 18px; }
+        h2 { font-size: 20px; margin: 0 0 10px; }
+        .filtros { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-end; }
+        .filtros > div { flex: 1 1 190px; }
+        label { display: block; font-weight: 600; margin: 0 0 6px; }
+        select, input { display: block; width: 100%; border: 1px solid #8da6a0; border-radius: 8px;
+            padding: 10px 14px; font: inherit; background: #fff; color: inherit; }
+        select:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid #bf782d; outline-offset: 3px; }
+        .cards { display: flex; flex-wrap: wrap; gap: 14px; margin: 24px 0 8px; }
+        .card { flex: 1 1 200px; border: 1px solid #cfd9cf; border-radius: 14px; padding: 14px 18px; }
+        .card small { display: block; color: #4b6965; }
+        .card strong { font-size: 26px; letter-spacing: -.03em; }
+        .grafico { margin-top: 26px; }
+        .grafico svg { width: 100%; height: auto; display: block; }
+        .pizza { display: flex; flex-wrap: wrap; gap: 24px; align-items: center; }
+        .pizza svg { width: min(260px, 100%); flex: 0 0 auto; }
+        .legenda { list-style: none; margin: 0; padding: 0; flex: 1 1 220px; }
+        .legenda li { display: flex; gap: 10px; align-items: center; padding: 4px 0; }
+        .legenda i { width: 14px; height: 14px; border-radius: 4px; flex: 0 0 auto; }
+        .legenda span:last-child { margin-left: auto; font-variant-numeric: tabular-nums; }
+        .legenda-linha { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-top: 10px; }
+        .legenda-linha li { padding: 2px 0; }
+        .colaboradores { list-style: none; margin: 0; padding: 0; }
+        .colaboradores li { display: grid; grid-template-columns: minmax(110px, 180px) 1fr 90px; gap: 12px;
+            align-items: center; padding: 5px 0; }
+        .trilho { background: #e8eee8; border-radius: 6px; height: 14px; overflow: hidden; }
+        .trilho { display: flex; }
+        .trilho div { height: 100%; border-right: 1px solid #fff; }
+        .colaboradores li span:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+        #aviso:not(:empty) { background: #eef6f3; padding: 14px 16px; border-left: 3px solid #186453; margin-top: 24px; }
+        #erro:not(:empty) { background: #fff2e9; padding: 12px; border-left: 3px solid #ae5123; margin-top: 24px; }
+        #aviso:empty, #erro:empty, [hidden] { display: none !important; }
+    </style>
+</head>
+<body>
+<header><strong>STime <span>NOW</span></strong><a href="equipe.html">Voltar às equipes</a></header>
+<main>
+    <article>
+        <h1>Uso da equipe</h1>
+        <form class="filtros" id="filtros" onsubmit="return false">
+            <div><label for="equipe">Equipe</label><select id="equipe"></select></div>
+            <div><label for="visao">Visualização</label>
+                <select id="visao">
+                    <option value="CONSOLIDADA">Equipe (consolidada)</option>
+                    <option value="INDIVIDUAL">Colaborador (individual)</option>
+                </select></div>
+            <div id="campoColaborador" hidden><label for="colaborador">Colaborador</label>
+                <select id="colaborador"></select></div>
+            <div><label for="periodo">Período</label>
+                <select id="periodo">
+                    <option value="HOJE">Hoje</option>
+                    <option value="ULTIMOS_7_DIAS" selected>Últimos 7 dias</option>
+                    <option value="ULTIMOS_30_DIAS">Últimos 30 dias</option>
+                    <option value="PERSONALIZADO">Intervalo personalizado</option>
+                </select></div>
+            <div id="campoInicio" hidden><label for="inicio">Data inicial</label><input id="inicio" type="date"></div>
+            <div id="campoFim" hidden><label for="fim">Data final</label><input id="fim" type="date"></div>
+        </form>
+        <p id="aviso" role="status"></p>
+        <p id="erro" role="alert"></p>
+        <div id="resultado" hidden>
+            <div class="cards" id="cards"></div>
+            <section class="grafico">
+                <h2>Tempo de uso por dia e por aplicativo</h2>
+                <div id="barras"></div>
+                <ul class="legenda legenda-linha" id="legendaBarras"></ul>
+            </section>
+            <section class="grafico" id="secaoPizza" hidden>
+                <h2>Proporção de tempo por aplicativo</h2>
+                <div class="pizza"><div id="pizza"></div><ul class="legenda" id="legenda"></ul></div>
+            </section>
+            <section class="grafico" id="secaoColaboradores" hidden>
+                <h2>Tempo de uso por colaborador e por aplicativo</h2>
+                <ul class="colaboradores" id="colaboradoresLista"></ul>
+                <ul class="legenda legenda-linha" id="legendaColaboradores"></ul>
+            </section>
+        </div>
+    </article>
+</main>
+<script src="uso-equipe.js" defer></script>
+</body>
+</html>
