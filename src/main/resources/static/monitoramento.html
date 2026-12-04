@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Monitoramento · STime NOW</title>
+<style>
+body{margin:0;background:#f4f3ed;color:#173c37;font:1.1rem/1.5 system-ui}main{max-width:36rem;margin:8vh auto;padding:2rem;background:white;border:1px solid #cad4ce;border-radius:1rem}a{color:#186653}button{font:inherit;background:#17584c;color:white;padding:.65rem 1rem;border:0;border-radius:.45rem;cursor:pointer}label{display:block;margin:1.3rem 0}input{width:1.2rem;height:1.2rem}h1{line-height:1.2}
+</style></head><body><main><a href="/">STime NOW</a>
+<section id="explicacao" hidden><h1>Monitoramento de uso</h1><p>Para demonstrar o cálculo do tempo por aplicativo, o STime NOW salva um exemplo fictício com o nome do aplicativo e os horários de início e fim.</p><button data-solicitar>Solicitar permissão</button></section>
+<section id="configuracoes" hidden><h1>Configurações simuladas</h1><label><input id="permitir" type="checkbox"> Permitir monitoramento</label><button id="voltar">Voltar ao STime NOW</button></section>
+<section id="negado" hidden><h1>Monitoramento indisponível</h1><p>A permissão está desativada. Você pode tentar novamente.</p><button data-solicitar>Tentar novamente</button></section>
+<section id="ativo" hidden><h1>Monitoramento iniciado</h1><p>Registro simulado salvo</p><strong id="registro"></strong></section>
+<p role="alert" id="erro"></p></main><script src="monitoramento.js"></script></body></html>
