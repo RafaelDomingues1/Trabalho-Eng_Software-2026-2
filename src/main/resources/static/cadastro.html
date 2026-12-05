@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Cadastro de colaborador | STime NOW</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; background: #f5f4ed; color: #173c39; font: 17px/1.5 "Segoe UI", sans-serif; }
+        header { display: flex; justify-content: space-between; align-items: center; gap: 12px;
+                 padding: 20px max(5vw, 24px); border-bottom: 1px solid #c9d4c9; }
+        header strong { font-size: 22px; letter-spacing: -1px; }
+        a, header span { color: #186453; }
+        main { max-width: 650px; margin: clamp(24px, 5vh, 54px) auto; padding: 0 18px; }
+        article { background: #fff; border: 1px solid #cfd9cf; border-radius: 20px; padding: clamp(22px, 5vw, 40px); }
+        h1 { margin: 0 0 20px; font-size: clamp(28px, 5vw, 42px); line-height: 1.1; letter-spacing: -.04em; }
+        label { display: block; margin: 15px 0 4px; font-weight: 600; }
+        input, button { width: 100%; border-radius: 8px; font: inherit; padding: 10px 12px; }
+        input { border: 1px solid #8da6a0; color: inherit; }
+        button { margin-top: 20px; background: #186453; color: #fff; border: 0; font-weight: 600; cursor: pointer; }
+        button:disabled { opacity: .6; cursor: wait; }
+        :focus-visible { outline: 3px solid #bf782d; outline-offset: 3px; }
+        small { display: block; margin-top: 4px; color: #516961; }
+        #erro:not(:empty), #sucesso:not(:empty) { padding: 10px 12px; margin: 16px 0 0; }
+        #erro:not(:empty) { color: #753513; background: #fff2e9; }
+        #sucesso:not(:empty) { color: #173c39; background: #dbe9dc; }
+        p:empty { margin: 0; }
+    </style>
+    <script src="cadastro.js" defer></script>
+</head>
+<body>
+<header>
+    <strong>STime <span>NOW</span></strong>
+    <a href="equipe.html">Área de equipes</a>
+</header>
+<main>
+    <article>
+        <h1>Cadastro de colaborador</h1>
+        <form id="cadastro" method="post">
+            <label for="nome">Nome completo</label>
+            <input id="nome" name="nome" autocomplete="name" maxlength="100" required>
+
+            <label for="usuario">Usuário</label>
+            <input id="usuario" name="usuario" autocomplete="username" pattern="\S+" maxlength="100"
+                   aria-describedby="usuario-ajuda" required>
+            <small id="usuario-ajuda">Use um nome de usuário sem espaços.</small>
+
+            <label for="email">E-mail</label>
+            <input id="email" name="email" type="email" autocomplete="email" maxlength="254" required>
+
+            <label for="especializacao">Especialização</label>
+            <input id="especializacao" name="especializacao" maxlength="100" required>
+
+            <label for="senha">Senha</label>
+            <input id="senha" name="senha" type="password" autocomplete="new-password" minlength="10" maxlength="72"
+                   aria-describedby="senha-ajuda" required>
+            <small id="senha-ajuda">Use pelo menos 10 caracteres.</small>
+
+            <label for="confirmacao">Confirme a senha</label>
+            <input id="confirmacao" type="password" autocomplete="new-password" required>
+
+            <button type="submit" disabled>Cadastrar</button>
+        </form>
+        <p id="erro" role="alert"></p>
+        <p id="sucesso" role="status"></p>
+    </article>
+</main>
+</body>
+</html>

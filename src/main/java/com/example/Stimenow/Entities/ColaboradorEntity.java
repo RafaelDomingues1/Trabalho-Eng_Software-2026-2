@@ -34,6 +34,7 @@ public class ColaboradorEntity {
 
     @NotBlank()
     @Pattern(regexp = "\\S+", message = "O campo (username) não deve conter espaços")
+    @Column(unique = true)
     private String username;
 
     @NotBlank (message = "A especializacao não pode estar em branco")
