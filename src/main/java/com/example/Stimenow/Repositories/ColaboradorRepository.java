@@ -14,6 +14,9 @@ import java.util.UUID;
 public interface ColaboradorRepository extends JpaRepository<ColaboradorEntity, UUID> {
     Optional<ColaboradorEntity> findByUsername(String username);
 
+    boolean existsByUsernameIgnoreCase(String username);
+    boolean existsByEmailIgnoreCase(String email);
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select c from Colaborador c where c.id = :id")
     Optional<ColaboradorEntity> buscarParaAtualizar(@Param("id") UUID id);
