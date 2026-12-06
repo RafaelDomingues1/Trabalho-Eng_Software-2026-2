@@ -8,7 +8,8 @@ Projeto da disciplina de Engenharia de Software (2026.2). O STime NOW reúne flu
 | --- | --- |
 | Família (F.01) | Ingresso com código e nome, vínculo associado ao navegador e painel da família protegido pelo login do responsável. |
 | Equipes (CB.01) | Ingresso com convite ativo, consulta do próprio vínculo, saída com confirmação ou cancelamento e painel de membros ativos por gerente. A saída preserva o histórico e permite um novo ingresso. |
-| Registros de uso | Entidades e dados de exemplo (de 23 a 27/11/2026) para colaboradores, programas e intervalos de uso. Ainda não há rota para registrar novos usos. |
+| Permissão de monitoramento (V.01) | O visitante pode conceder ou negar a permissão simulada e tentar novamente. Ao voltar com a permissão concedida, o sistema salva no PostgreSQL um intervalo fictício de cinco minutos. Recarregar a página exibe o mesmo registro. |
+| Registros de uso | Entidades e dados de exemplo (de 23 a 27/11/2026) para colaboradores, programas e intervalos de uso. |
 | Gráficos de uso da equipe (GR.02) | O gerente vê o tempo de uso, no formato `Xh Ymin`, por dia e por aplicativo. Alterna entre um colaborador e a equipe toda e escolhe o período: hoje, últimos 7 dias, últimos 30 dias ou intervalo personalizado. |
 
 A área de equipes usa login de demonstração. O login corporativo definitivo e a gestão de equipes e convites ainda precisam ser integrados.
