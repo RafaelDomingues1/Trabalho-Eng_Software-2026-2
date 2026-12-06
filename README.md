@@ -193,6 +193,6 @@ Na visão individual, `colaboradorId` e `colaborador` identificam a pessoa, `med
 - **Aviso de chave estrangeira ou "Aplicativo desconhecido" nos gráficos.** O banco guarda dados de execuções antigas. Com a aplicação parada, rode `docker compose down -v` para recriar o banco. Isso apaga todos os dados de desenvolvimento, e as seeds os recriam.
 - **Tela de gráficos com aparência antiga.** Recarregue sem cache com `Ctrl+F5`.
 
-## V.01 Â· PermissÃ£o de monitoramento
+## V.01 · Permissão de monitoramento
 
-Abra /monitoramento.html como visitante. Solicite a permissÃ£o e volte com a opÃ§Ã£o desligada. Tente novamente, permita e volte. A pÃ¡gina exibe um intervalo fictÃ­cio de cinco minutos persistido em RegistroUsoEntity. Recarregue para conferir o registro e use uma janela privada para repetir a demo.
+Abra /monitoramento.html como visitante. Solicite a permissão e volte com a opção desligada. Tente novamente, permita e volte. A página exibe um intervalo fictício de cinco minutos persistido em RegistroUsoEntity. Recarregue para conferir o registro e use uma janela privada para repetir a demo.
