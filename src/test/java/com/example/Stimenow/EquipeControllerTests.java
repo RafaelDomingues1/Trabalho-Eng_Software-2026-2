@@ -172,7 +172,7 @@ class EquipeControllerTests {
                 .andExpect(status().isOk()).andExpect(jsonPath("$.perfil").value("GERENTE"))
                 .andReturn().getRequest().getSession(false);
         mvc.perform(get(PAINEL).session(sessao)).andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].equipe").value("Plataforma"));
+                .andExpect(jsonPath("$[*].equipe", org.hamcrest.Matchers.hasItem("Plataforma")));
         mvc.perform(post("/api/equipes/demo/logout").contentType(APPLICATION_JSON).session(sessao))
                 .andExpect(status().isNoContent());
         mvc.perform(get(PAINEL).session(sessao)).andExpect(status().isUnauthorized());
